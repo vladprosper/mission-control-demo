@@ -1,10 +1,62 @@
-# Mission Control: a local snapshot importer, with a workflow demo
+# Mission Control
 
-Import JSON or CSV exports into SQLite, reject inconsistent batches, skip duplicate records, and report which observations are stale or missing. Use the **CLI or Python API independently of the browser demo**.
+**Resume AI-assisted work with the evidence, decisions and next step still attached.**
 
-For example, you receive a daily export from an editorial tracker or reporting tool. Normalize it to the documented contract, import it, and query the latest records without double-counting a replay or treating a new import as fresh evidence. The importer does not collect data from those services; you supply the files.
+A useful conversation can produce a finding, a draft and a decision—then leave you to reconstruct how they fit together when you return. Mission Control’s fictional walkthrough shows a different way to resume: see what changed, what still needs checking, what needs your judgment, and what to do next.
 
-**Standard library only.** Python 3.11+ with SQLite JSON support (normally bundled), no pip packages or account setup. Hosted checks cover Python 3.11–3.14 on Ubuntu, macOS and Windows; see [CI results](https://github.com/vladprosper/mission-control-demo/actions/workflows/ci.yml).
+Follow one article from a paused draft through research, an owner decision, a revision and later publication results. For developers, the repository also includes a **working Python/SQLite importer** for turning your own normalized JSON or CSV exports into queryable local snapshots.
+
+[Try the walkthrough](#try-the-walkthrough-in-three-minutes) · [Use the importer](#start-with-the-importer) · [Read the architecture](docs/ARCHITECTURE.md)
+
+## What makes the workflow useful?
+
+- **Return with context.** Keep the article, open question, draft version and next action together, rather than starting again from a blank chat.
+- **See the limits of the evidence.** A review can finish with a source gap. The missing source and its older observation date stay visible.
+- **Keep judgment with the owner.** A finding can suggest a change; the walkthrough separates that proposal from the owner’s decision and the revised draft.
+- **Turn results into the next question.** Keep measurements tied to their destination, definition and date, then carry a useful reader question into the same review.
+
+### A completed review can still need your decision
+
+[![Synthetic Mission Control review: three of four sources read, one unavailable source with an older date, and an article finding awaiting owner review](docs/images/review-evidence.jpg)](docs/images/review-evidence.jpg)
+
+*Actual demo UI, entirely synthetic data. The review has finished; the draft is still v3 and the owner’s review is pending. “Completed” does not imply that every source was available or that the draft has changed.*
+
+## Try the walkthrough in three minutes
+
+**Python 3.11+ · standard library only · no account or package installation.** SQLite JSON support is required and normally bundled with Python.
+
+```sh
+git clone https://github.com/vladprosper/mission-control-demo.git
+cd mission-control-demo
+python3 scripts/review.py
+```
+
+Open the printed loopback URL on the same computer. Six clicks take you through:
+
+**Paused draft → scheduled review → new evidence → your decision → revised draft → publication results → next question.**
+
+Use **How it works** to inspect the reference architecture. The article’s manuscript, research record and conversation buttons open local mock targets. Keep the terminal open; Ctrl+C stops the demo. On Windows use `py -3` in place of `python3`.
+
+**What runs:** Python serves the interface and SQLite validates the story transitions. **What is simulated:** research, agent actions, Notion, manuscript edits, scheduled reviews and publication. No AI model, external service or publishing account is called. Story and technical-workbench state are separate in-memory stores; restarting the server discards their changes.
+
+[Walkthrough GIF](https://github.com/vladprosper/vladprosper/blob/main/mission-control-walkthrough.gif) · [Presenter script](docs/DEMO_GUIDE.md) · [Mock article actions](docs/ARTICLE_ACTIONS.md)
+
+### Results should help you decide what to investigate next
+
+[![Synthetic publication-results view: separate Substack views and LinkedIn impressions, collection dates, unknown subscriber impact and a reader question for the next review](docs/images/results-next-question.jpg)](docs/images/results-next-question.jpg)
+
+*Actual demo UI, entirely synthetic data. Views and impressions retain separate meanings and dates. Subscriber impact remains unknown; the reader’s question supplies a concrete next research direction.*
+
+## What you can reuse today
+
+The importer is usable independently of the fictional story. For example, normalize a daily export from an editorial tracker or reporting tool to the documented contract, import it, and query the latest records without double-counting a replay or treating a new import as fresh evidence. You supply the files; the importer does not collect them from those services.
+
+| Your goal | Start here |
+| --- | --- |
+| Explore the workflow and explain it to someone | Run the walkthrough above; use the [presenter script](docs/DEMO_GUIDE.md) |
+| Import your own normalized exports | Use the CLI below or the [Python API](docs/IMPORTER.md) |
+| Understand why a batch was accepted or rejected | Open `/technical/` on the demo server for the [preview workbench](docs/WORKBENCH.md) |
+| Adapt the design | Read the [architecture](docs/ARCHITECTURE.md), [data contract](docs/DATA_CONTRACT.md) and [limits](docs/LIMITATIONS.md) |
 
 ## Start with the importer
 
@@ -92,19 +144,7 @@ flowchart LR
 
 The [schema.sql](mission_control/schema.sql) file is applied by `initialize()`. [SCHEMA.md](docs/SCHEMA.md) explains keys, JSON storage, the SQL view and upgrading from the original unversioned demo.
 
-## Optional fictional walkthrough
-
-A separate six-click story illustrates one article and a recurring review. It contains hardcoded research findings, an owner decision, draft revision and later results. **No agents, scheduled runs, Notion/Metricool calls or publishing actions execute.** Story snapshots and the technical workbench are separate in-memory stores.
-
-```sh
-python3 scripts/review.py
-```
-
-Open the printed loopback URL on the same computer; keep the terminal open and stop with Ctrl+C. The OS chooses a free port. The launcher seeds a dedicated fictional database in `output/`. Use **How it works** for architecture and `/technical/` for importer experiments. The demo server rejects databases not explicitly marked fictional; use CLI reports or SQL for your own records.
-
-[Walkthrough GIF](https://github.com/vladprosper/vladprosper/blob/main/mission-control-walkthrough.gif) · [Presenter script](docs/DEMO_GUIDE.md) · [Architecture](docs/ARCHITECTURE.md) · [Mock article actions](docs/ARTICLE_ACTIONS.md).
-
-### Inspect an import before applying it
+## Inspect an import before applying it
 
 The technical workbench previews an import on a temporary SQLite copy, shows the transaction trace and field changes, then requires an accepted preview before applying to its disposable sandbox. For example, a newer draft changes `planned` to `drafted`; a conflicting older snapshot rejects the entire transaction.
 
@@ -119,7 +159,7 @@ python3 -m unittest discover -s tests -v
 python3 scripts/smoke_test.py
 ```
 
-**65 tests pass**, plus the CLI/HTTP smoke checks. Tests cover actual transactions and injected failures, duplicate replay, update conflicts, SQL queries, unknown schema refusal, non-mock inputs, export/reimport, a fresh database CLI workflow and the separate story. The smoke script uses temporary files and OS-assigned loopback ports.
+Hosted checks cover Python 3.11–3.14 on Ubuntu, macOS and Windows; see [CI results](https://github.com/vladprosper/mission-control-demo/actions/workflows/ci.yml). **65 tests pass**, plus the CLI/HTTP smoke checks. Tests cover actual transactions and injected failures, duplicate replay, update conflicts, SQL queries, unknown schema refusal, non-mock inputs, export/reimport, a fresh database CLI workflow and the separate story. The smoke script uses temporary files and OS-assigned loopback ports.
 
 - [Importer guide](docs/IMPORTER.md): commands, Python calls, errors and worked example.
 - [Data contract](docs/DATA_CONTRACT.md): normalization, validation and provenance.
