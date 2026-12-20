@@ -8,6 +8,12 @@ Follow one article from a paused draft through research, an owner decision, a re
 
 [Try the walkthrough](#try-the-walkthrough-in-three-minutes) · [Use the importer](#start-with-the-importer) · [Read the architecture](docs/ARCHITECTURE.md)
 
+## Read the story behind Mission Control
+
+[**The Architecture Behind My AI Assisted Work — Substack**](https://thesovereignai.substack.com/p/the-architecture-behind-my-ai-assisted) explains the broader workflow and the reasons for separating source records, manuscripts, reporting and access. The [**Field Notes edition on LinkedIn**](https://www.linkedin.com/pulse/architecture-behind-my-ai-assisted-work-vladimir-stojanovski-bnvif) is another way to read the accompanying article.
+
+The articles describe the broader personal setup. This repository is its smaller public demonstration and reusable importer; the code’s implemented scope is described below.
+
 ## What makes the workflow useful?
 
 - **Return with context.** Keep the article, open question, draft version and next action together, rather than starting again from a blank chat.
@@ -171,6 +177,6 @@ Hosted checks cover Python 3.11–3.14 on Ubuntu, macOS and Windows; see [CI res
 
 This is a small local utility with a narrow snapshot contract, not a general ETL framework or production agent platform. There are no live integrations, credential handling, authentication, managed backups, background jobs, historical queries or production deployment hardening. Use a dedicated database, follow your data-handling requirements and do not expose the demo server to a network.
 
-Vladimir Stojanovski · [The Sovereign AI](https://thesovereignai.substack.com) · [LinkedIn](https://www.linkedin.com/in/vlads/).
+Vladimir Stojanovski · [The Sovereign AI Enterprise on Substack](https://thesovereignai.substack.com) · [Field Notes newsletter on LinkedIn](https://www.linkedin.com/newsletters/the-sovereign-ai-enterprise-7467038627295043584) · [LinkedIn profile](https://www.linkedin.com/in/vlads/).
 
 Prepared with AI assistance and executable checks. Published files and examples contain no operational data. The code and associated documentation are available under the [MIT License](LICENSE), copyright 2026 Vladimir Stojanovski. See [NOTICE.md](NOTICE.md) for the scope of this publication and separately linked presentation materials.
